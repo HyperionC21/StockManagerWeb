@@ -43,9 +43,10 @@ const columns = [
       return <span>{params.value}%</span>;
     }
   },
+  { field: 'last_fetched', headerName: 'Last Fetched', width: 120 },
 ];
 
-export default function MyPortfolioTable() {
+function MyPortfolioTable() {
   const [rows, setRows] = React.useState([]);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState(null);
@@ -74,6 +75,7 @@ export default function MyPortfolioTable() {
           total_cost: data['TOTAL_COST'][key],
           value: data['TOTAL_VALUE'][key],
           portfolio_perc: data['PORTFOLIO%'][key],
+          last_fetched: data['LAST_FETCHED'] ? data['LAST_FETCHED'][key] : '',
         }));
         setRows(rows_);
       })
@@ -138,3 +140,5 @@ export default function MyPortfolioTable() {
     </div>
   );
 }
+
+export default React.memo(MyPortfolioTable);
