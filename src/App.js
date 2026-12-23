@@ -16,6 +16,7 @@ import MyPortfolioTable from './my_components/MyPortfolioTable.js';
 import BenchmarkChart from './my_components/BenchmarkChart';
 import AnalyticsPanel from './my_components/AnalyticsPanel';
 import BETTrackingCard from './my_components/BETTrackingCard';
+import DividendsPanel from './my_components/DividendsPanel';
 
 const INITIAL_STEP = 90;
 
@@ -275,6 +276,12 @@ function App() {
         <section className="card">
           <h2 className="card__title">Portfolio Analytics</h2>
           <AnalyticsPanel selectedPeriod={selectedPeriod} />
+        </section>
+
+        <section className="card">
+          <h2 className="card__title">Dividends</h2>
+          <p className="card__subtitle">All-time dividends and annualized dividend yield for the selected period</p>
+          <DividendsPanel selectedPeriod={selectedPeriod} />
         </section>
 
         <section className="card">

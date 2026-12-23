@@ -3,16 +3,17 @@ import { DataGrid } from '@mui/x-data-grid';
 import { API_BASE_URL } from './constants.tsx';
 
 const columns = [
-  { field: 'ticker', headerName: 'Ticker', width: 120 },
-  { field: 'sector', headerName: 'Sector', width: 120 },
-  { field: 'country', headerName: 'Country', width: 90 },
-  { field: 'fx', headerName: 'FX', width: 90 },
-  { field: 'n_shares', headerName: '# Shares', width: 90, type: 'number' },
-  { field: 'price', headerName: 'Price', width: 90, type: 'number' },
+  { field: 'ticker', headerName: 'Ticker', flex: 1.1, minWidth: 100 },
+  { field: 'sector', headerName: 'Sector', flex: 1.2, minWidth: 110 },
+  { field: 'country', headerName: 'Country', flex: 0.9, minWidth: 80 },
+  { field: 'fx', headerName: 'FX', flex: 0.9, minWidth: 85 },
+  { field: 'n_shares', headerName: '# Shares', flex: 0.9, minWidth: 85, type: 'number' },
+  { field: 'price', headerName: 'Price', flex: 0.9, minWidth: 85, type: 'number' },
   {
     field: 'profit',
     headerName: 'Profit',
-    width: 100,
+    flex: 1,
+    minWidth: 95,
     type: 'number',
     renderCell: (params) => {
       const val = params.value;
@@ -23,7 +24,8 @@ const columns = [
   {
     field: 'profit_perc',
     headerName: 'Profit %',
-    width: 100,
+    flex: 1,
+    minWidth: 95,
     type: 'number',
     renderCell: (params) => {
       const val = params.value;
@@ -31,19 +33,20 @@ const columns = [
       return <span style={{ color, fontWeight: 600 }}>{val}%</span>;
     }
   },
-  { field: 'total_fee', headerName: 'Fee', width: 100, type: 'number' },
-  { field: 'total_cost', headerName: 'Cost', width: 120, type: 'number' },
-  { field: 'value', headerName: 'Value', width: 120, type: 'number' },
+  { field: 'total_fee', headerName: 'Fee', flex: 0.8, minWidth: 75, type: 'number' },
+  { field: 'total_cost', headerName: 'Cost', flex: 1, minWidth: 95, type: 'number' },
+  { field: 'value', headerName: 'Value', flex: 1, minWidth: 95, type: 'number' },
   {
     field: 'portfolio_perc',
     headerName: 'Portfolio %',
-    width: 100,
+    flex: 0.9,
+    minWidth: 85,
     type: 'number',
     renderCell: (params) => {
       return <span>{params.value}%</span>;
     }
   },
-  { field: 'last_fetched', headerName: 'Last Fetched', width: 120 },
+  { field: 'last_fetched', headerName: 'Last Fetched', flex: 1, minWidth: 110 },
 ];
 
 function MyPortfolioTable() {
