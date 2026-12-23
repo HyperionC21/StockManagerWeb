@@ -166,4 +166,4 @@ function SecurityMetrics(props) {
   );
 }
 
-export default SecurityMetrics;
+export default React.memo(SecurityMetrics);

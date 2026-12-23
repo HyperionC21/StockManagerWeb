@@ -31,4 +31,4 @@ const MyDiscreteSlider = ({ onChangeStep, initialValue }) => {
   );
 };
 
-export default MyDiscreteSlider;
+export default React.memo(MyDiscreteSlider);

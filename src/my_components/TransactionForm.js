@@ -144,4 +144,4 @@ const TransactionForm = () => {
   );
 };
 
-export default TransactionForm;
+export default React.memo(TransactionForm);

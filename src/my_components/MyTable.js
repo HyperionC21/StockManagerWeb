@@ -12,7 +12,7 @@ const columns = [
   { field: 'kind', headerName: 'Kind', width: 100 }
 ];
 
-export default function MyTable(props) {
+function MyTable(props) {
   const ticker = props.ticker;
   const [rows, setRows] = React.useState([]);
   const [loading, setLoading] = React.useState(false);
@@ -67,3 +67,5 @@ export default function MyTable(props) {
     </div>
   );
 }
+
+export default React.memo(MyTable);
