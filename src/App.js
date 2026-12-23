@@ -9,6 +9,7 @@ import MyTable from './my_components/MyTable';
 import MyDiscreteSlider from './my_components/MyDiscreteSlider';
 import TransactionForm from './my_components/TransactionForm';
 import DividendForm from './my_components/DividendForm';
+import InflationToggle from './my_components/InflationToggle';
 
 import { API_BASE_URL } from './my_components/constants.tsx';
 import MyPortfolioTable from './my_components/MyPortfolioTable.js';
@@ -38,10 +39,12 @@ function App() {
     'date' : [],
     'profit' : []
   });
+  const [inflationSeries, setInflationSeries] = useState([]);
   const [isLineLoading, setIsLineLoading] = useState(false);
   const [perfError, setPerfError] = useState(null);
   const [compError, setCompError] = useState(null);
   const [selectedPeriod, setSelectedPeriod] = useState('');
+  const [inflationAdjusted, setInflationAdjusted] = useState(false);
   const options = [
     { value: 'TICKER', label: 'TICKER' },
     { value: 'COUNTRY', label: 'COUNTRY' },
@@ -52,6 +55,38 @@ function App() {
   const [focusedTicker, setFocusedTicker] = useState('ALL');
 
   const [step, setStep] = React.useState(INITIAL_STEP);
+
+  const buildInflationPctSeries = (chartDates, inflationPayload) => {
+    if (!chartDates || chartDates.length === 0) return [];
+    if (!inflationPayload || !inflationPayload.date || !inflationPayload.cpi100) return [];
+
+    const points = inflationPayload.date
+      .map((dt, i) => ({
+        date: String(dt),
+        cpi100: Number(inflationPayload.cpi100[i]),
+      }))
+      .filter((p) => p.date && Number.isFinite(p.cpi100))
+      .sort((a, b) => a.date.localeCompare(b.date));
+
+    if (points.length === 0) return [];
+
+    let idx = 0;
+    let currentCpi = null;
+
+    const alignedCpi = chartDates.map((dt) => {
+      const dateStr = String(dt);
+      while (idx < points.length && points[idx].date <= dateStr) {
+        currentCpi = points[idx].cpi100;
+        idx += 1;
+      }
+      return currentCpi;
+    });
+
+    const baseCpi = alignedCpi.find((v) => Number.isFinite(v));
+    if (!Number.isFinite(baseCpi) || baseCpi <= 0) return [];
+
+    return alignedCpi.map((v) => (Number.isFinite(v) ? ((v / baseCpi) - 1.0) * 100.0 : null));
+  };
 
   useEffect(() => {
     setIsLineLoading(true);
@@ -65,6 +100,7 @@ function App() {
     if (selectedPeriod) {
       params.default_interval = selectedPeriod;
     }
+    params.inflation_adjusted = inflationAdjusted;
     const searchParams = new URLSearchParams(params);
 
     fetch(`${API_BASE_URL}/performance?` + searchParams)
@@ -76,18 +112,40 @@ function App() {
         const dateSeries = Object.values(res_val.date);
         const profitSeries = Object.values(res_val.profit);
         setLineData({ 'date' : dateSeries, 'profit' : profitSeries });
-      })
-      .finally(() => {
-        setIsLineLoading(false);
+
+        if (!inflationAdjusted || dateSeries.length === 0) {
+          setInflationSeries([]);
+          return null;
+        }
+
+        const inflationParams = new URLSearchParams({
+          start_date: dateSeries[0],
+          end_date: dateSeries[dateSeries.length - 1],
+        });
+
+        return fetch(`${API_BASE_URL}/inflation?` + inflationParams)
+          .then((inflationResp) => {
+            if (!inflationResp.ok) throw new Error(`Inflation error: ${inflationResp.status}`);
+            return inflationResp.json();
+          })
+          .then((inflationPayload) => {
+            const inflationPct = buildInflationPctSeries(dateSeries, inflationPayload);
+            setInflationSeries(inflationPct);
+          })
+          .catch((error) => {
+            console.error('Inflation overlay fetch error:', error);
+            setInflationSeries([]);
+          });
       })
       .catch((error) => {
         console.error('Performance fetch error:', error);
         setPerfError('Failed to load performance data');
+        setInflationSeries([]);
       })
       .finally(() => {
         setIsLineLoading(false);
       });
-  }, [focusedTicker, isAbsolute, step, selectedOption, selectedPeriod]);
+  }, [focusedTicker, isAbsolute, step, selectedOption, selectedPeriod, inflationAdjusted]);
 
   useEffect(() => {
     setCompError(null);
@@ -161,6 +219,10 @@ function App() {
               <span className="perf-control-group__label">Interval</span>
               <MyDiscreteSlider onChangeStep={setStep} initialValue={INITIAL_STEP} />
             </div>
+            <div className="perf-control-group">
+              <span className="perf-control-group__label">Inflation Adjusted</span>
+              <InflationToggle value={inflationAdjusted} cb={setInflationAdjusted} />
+            </div>
           </div>
           <div className="chart-area">
             {perfError ? (
@@ -172,6 +234,8 @@ function App() {
                 option={focusedTicker}
                 loading={isLineLoading}
                 isAbsolute={isAbsolute}
+                inflationAdjusted={inflationAdjusted}
+                inflationSeries={inflationSeries}
               />
             )}
           </div>

@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Chart from 'react-apexcharts';
 import { API_BASE_URL } from './constants.tsx';
+import { MAX_CHART_POINTS } from './chartUtils';
 
 const BENCHMARKS = [
   { value: 'SPY', label: 'S&P 500' },
@@ -49,32 +50,54 @@ function BenchmarkChart({ selectedPeriod }) {
   }, [selectedPeriod]);
 
   const first = results[0];
-  const dates = first ? first.dates : [];
-  const portfolioReturn = first ? first.portfolio_return : [];
   const portfolioTotal = first ? first.portfolio_total_return : null;
 
-  const series = results.length
-    ? [
-        { name: 'Portfolio', data: portfolioReturn },
-        ...results.map((r, i) => ({
-          name: BENCHMARKS.find((b) => b.value === r.ticker)?.label ?? r.ticker,
-          data: r.benchmark_return,
-        })),
-      ]
-    : [];
+  const chartData = useMemo(() => {
+    if (!first) return { dates: [], series: [] };
 
-  const options = {
+    const dates = Array.isArray(first.dates) ? first.dates : [];
+    const length = dates.length;
+    let indexes = null;
+
+    if (length > MAX_CHART_POINTS) {
+      const stride = Math.ceil(length / MAX_CHART_POINTS);
+      indexes = [];
+      for (let i = 0; i < length; i += stride) indexes.push(i);
+      if (indexes[indexes.length - 1] !== length - 1) indexes.push(length - 1);
+    }
+
+    const pick = (arr) => {
+      if (!Array.isArray(arr)) return [];
+      if (!indexes || arr.length !== length) return arr;
+      return indexes.map((i) => arr[i]);
+    };
+
+    return {
+      dates: indexes ? indexes.map((i) => dates[i]) : dates,
+      series: [
+        { name: 'Portfolio', data: pick(first.portfolio_return) },
+        ...results.map((r) => ({
+          name: BENCHMARKS.find((b) => b.value === r.ticker)?.label ?? r.ticker,
+          data: pick(r.benchmark_return),
+        })),
+      ],
+    };
+  }, [first, results]);
+
+  const options = useMemo(() => ({
     chart: {
       id: 'benchmark-chart',
       toolbar: { show: false },
       zoom: { enabled: false },
+      animations: { enabled: false },
     },
+    markers: { size: 0, strokeWidth: 0, hover: { size: 4 } },
     colors: ['#4f46e5', ...BENCHMARK_COLORS],
-    stroke: { curve: 'smooth', width: 2 },
+    stroke: { curve: 'smooth', width: [3, ...BENCHMARK_COLORS.map(() => 2)] },
     dataLabels: { enabled: false },
     legend: { position: 'top' },
     xaxis: {
-      categories: dates,
+      categories: chartData.dates,
       tickAmount: 10,
       labels: { rotate: -45 },
     },
@@ -82,9 +105,11 @@ function BenchmarkChart({ selectedPeriod }) {
       labels: { formatter: (v) => v?.toFixed(1) + '%' },
     },
     tooltip: {
+      shared: false,
+      intersect: false,
       y: { formatter: (v) => v?.toFixed(2) + '%' },
     },
-  };
+  }), [chartData.dates]);
 
   return (
     <div>
@@ -120,7 +145,7 @@ function BenchmarkChart({ selectedPeriod }) {
           )}
 
           <div className="performance-chart" style={{ position: 'relative' }}>
-            <Chart options={options} series={series} type="line" height={350} width="100%" />
+            <Chart options={options} series={chartData.series} type="line" height={350} width="100%" />
             {loading && (
               <div className="chart-loading">
                 <div className="chart-loading__spinner" />
@@ -134,4 +159,4 @@ function BenchmarkChart({ selectedPeriod }) {
   );
 }
 
-export default BenchmarkChart;
+export default React.memo(BenchmarkChart);

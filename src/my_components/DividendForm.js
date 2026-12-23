@@ -105,4 +105,4 @@ const DividendForm = () => {
   );
 };
 
-export default DividendForm;
+export default React.memo(DividendForm);

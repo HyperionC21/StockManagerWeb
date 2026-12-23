@@ -19,4 +19,4 @@ const MyToggleButton = ({ cb, value }) => {
   );
 };
 
-export default MyToggleButton;
+export default React.memo(MyToggleButton);

@@ -60,7 +60,7 @@ function BETTrackingCardInner() {
   const heldCount = composition.filter((r) => r.held).length;
 
   const chartOptions = {
-    chart: { type: 'bar', toolbar: { show: false }, zoom: { enabled: false } },
+    chart: { type: 'bar', toolbar: { show: false }, zoom: { enabled: false }, animations: { enabled: false } },
     plotOptions: { bar: { horizontal: false, columnWidth: '60%', borderRadius: 3 } },
     dataLabels: { enabled: false },
     colors: ['#94a3b8', '#4f46e5'],
@@ -164,4 +164,4 @@ function BETTrackingCard() {
   );
 }
 
-export default BETTrackingCard;
+export default React.memo(BETTrackingCard);

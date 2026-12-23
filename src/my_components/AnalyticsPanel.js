@@ -218,4 +218,4 @@ function AnalyticsPanel({ selectedPeriod }) {
   );
 }
 
-export default AnalyticsPanel;
+export default React.memo(AnalyticsPanel);
