@@ -818,12 +818,14 @@
   flex-direction: column;
   gap: 2px;
   font-size: 13px;
+  width: 100%;
+  max-width: 600px;
 }
 
 .dividends-table__header,
 .dividends-table__row {
   display: grid;
-  grid-template-columns: minmax(100px, 1fr) minmax(160px, 1.4fr) minmax(160px, 1.4fr);
+  grid-template-columns: minmax(80px, 0.7fr) minmax(180px, 1.2fr) minmax(160px, 1.1fr);
   gap: 12px;
   align-items: center;
   padding: 8px 10px;
